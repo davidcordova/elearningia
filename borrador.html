@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA para la Oficina - Curso E-Learning</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; padding: 1rem 2rem;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 1.5rem; font-weight: 700; }
+        .header .progress-bar { display: flex; align-items: center; gap: 10px; }
+        .progress-track { width: 200px; height: 8px; background: rgba(255,255,255,0.3); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.5s ease; }
+        
+        /* LAYOUT */
+        .container { display: flex; margin-top: 64px; min-height: calc(100vh - 64px); }
+        
+        /* SIDEBAR */
+        .sidebar {
+            width: 300px; background: var(--card); border-right: 1px solid var(--border);
+            padding: 1.5rem; overflow-y: auto; height: calc(100vh - 64px); position: fixed;
+        }
+        .module-item {
+            padding: 12px 16px; margin: 4px 0; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+        }
+        .module-item:hover { background: #eff6ff; }
+        .module-item.active { background: var(--primary); color: white; }
+        .module-item.completed { border-left: 3px solid var(--success); }
+        .module-number {
+            width: 28px; height: 28px; border-radius: 50%; background: var(--border);
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;
+        }
+        .module-item.active .module-number { background: rgba(255,255,255,0.3); }
+        .module-item.completed .module-number { background: var(--success); color: white; }
+        
+        /* MAIN CONTENT */
+        .main-content { margin-left: 300px; flex: 1; padding: 2rem; }
+        
+        /* CARDS */
+        .card {
+            background: var(--card); border-radius: 12px; padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        .card h2 { color: var(--primary); margin-bottom: 1rem; font-size: 1.8rem; }
+        .card h3 { color: var(--text); margin: 1.5rem 0 0.5rem; }
+        
+        /* SLIDES */
+        .slide-container {
+            background: #1e293b; border-radius: 12px; padding: 3rem;
+            color: white; min-height: 400px; position: relative;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .slide-title { font-size: 2rem; font-weight: bold; margin-bottom: 1rem; color: #60a5fa; }
+        .slide-content { font-size: 1.1rem; line-height: 1.8; }
+        .slide-content ul { padding-left: 1.5rem; margin: 1rem 0; }
+        .slide-content li { margin: 0.5rem 0; }
+        .slide-nav { display: flex; justify-content: space-between; margin-top: 2rem; }
+        .slide-nav button {
+            padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; transition: all 0.2s;
+        }
+        .btn-prev { background: #475569; color: white; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-prev:hover, .btn-next:hover { transform: translateY(-2px); }
+        .slide-counter { text-align: center; margin-top: 1rem; color: #94a3b8; }
+        
+        /* MATERIALS */
+        .material-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .material-card {
+            background: #f1f5f9; border-radius: 8px; padding: 1.5rem;
+            border: 2px solid transparent; cursor: pointer; transition: all 0.2s;
+        }
+        .material-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .material-card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .material-card h4 { margin-bottom: 0.5rem; }
+        .material-card p { font-size: 0.9rem; color: var(--text-light); }
+        
+        /* BADGES */
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-blue { background: #dbeafe; color: var(--primary); }
+        .badge-green { background: #dcfce7; color: #16a34a; }
+        .badge-purple { background: #f3e8ff; color: var(--secondary); }
+        .badge-orange { background: #ffedd5; color: #ea580c; }
+        
+        /* BUTTONS */
+        .btn {
+            display: inline-block; padding: 12px 24px; border-radius: 8px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s; border: none;
+            text-decoration: none; font-size: 1rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        
+        /* EXERCISE */
+        .exercise-box {
+            background: #fffbeb; border: 2px solid var(--warning); border-radius: 12px;
+            padding: 1.5rem; margin: 1rem 0;
+        }
+        .exercise-box h4 { color: #92400e; margin-bottom: 0.5rem; }
+        
+        /* PROMPT BOX */
+        .prompt-box {
+            background: #1e293b; color: #e2e8f0; padding: 1.5rem; border-radius: 8px;
+            font-family: 'Courier New', monospace; font-size: 0.95rem; margin: 1rem 0;
+            border-left: 4px solid var(--success); position: relative;
+        }
+        .prompt-box .copy-btn {
+            position: absolute; top: 10px; right: 10px; background: var(--primary);
+            color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #f1f5f9; font-weight: 600; }
+        
+        /* HIDDEN SECTIONS */
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* HOME */
+        .hero { text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, #eff6ff, #f5f3ff); border-radius: 16px; margin-bottom: 2rem; }
+        .hero h2 { font-size: 2.5rem; margin-bottom: 1rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-color: transparent; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0; }
+        .stat-card { text-align: center; padding: 1.5rem; background: var(--card); border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stat-card .number { font-size: 2rem; font-weight: bold; color: var(--primary); }
+        .stat-card .label { font-size: 0.9rem; color: var(--text-light); }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .header h1 { font-size: 1rem; }
+        }
+        
+        /* QUIZ */
+        .quiz-option { padding: 12px; margin: 8px 0; background: #f8fafc; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .quiz-option:hover { border-color: var(--primary); background: #eff6ff; }
+        .quiz-option.correct { border-color: var(--success); background: #dcfce7; }
+        .quiz-option.incorrect { border-color: #ef4444; background: #fee2e2; }
+        
+        /* CERTIFICATE */
+        .certificate {
+            border: 3px solid var(--primary); border-radius: 16px; padding: 3rem;
+            text-align: center; background: linear-gradient(135deg, #ffffff, #f0f9ff);
+            position: relative; overflow: hidden;
+        }
+        .certificate::before { content: '🎓'; position: absolute; top: 20px; left: 20px; font-size: 3rem; opacity: 0.1; }
+        .certificate::after { content: '🤖'; position: absolute; bottom: 20px; right: 20px; font-size: 3rem; opacity: 0.1; }
+        .certificate h2 { font-size: 2rem; color: var(--primary); margin-bottom: 1rem; }
+        .certificate .student-name { font-size: 1.8rem; font-weight: bold; color: var(--text); margin: 1rem 0; border-bottom: 2px solid var(--primary); display: inline-block; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <h1>🤖 IA para la Oficina</h1>
+    <div class="progress-bar">
+        <span id="progress-text">0% completado</span>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+        <h3 style="margin-bottom: 1rem; color: var(--text-light); font-size: 0.9rem;">📚 CONTENIDO DEL CURSO</h3>
+        <div class="module-item active" onclick="showSection('home')">
+            <div class="module-number">🏠</div>
+            <span>Inicio del Curso</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod1')">
+            <div class="module-number">1</div>
+            <span>Fundamentos de IA</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod2')">
+            <div class="module-number">2</div>
+            <span>Comunicación con IA</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod3')">
+            <div class="module-number">3</div>
+            <span>Datos y Excel</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod4')">
+            <div class="module-number">4</div>
+            <span>Presentaciones</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod5')">
+            <div class="module-number">5</div>
+            <span>Automatización</span>
+        </div>
+        <div class="module-item" onclick="showSection('mod6')">
+            <div class="module-number">6</div>
+            <span>Ética y Cierre</span>
+        </div>
+        <div class="module-item" onclick="showSection('resources')">
+            <div class="module-number">📦</div>
+            <span>Recursos Extra</span>
+        </div>
+        <div class="module-item" onclick="showSection('certificate')">
+            <div class="module-number">🎓</div>
+            <span>Certificado</span>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- HOME -->
+        <div class="section active" id="section-home">
+            <div class="hero">
+                <h2>Inteligencia Artificial para la Oficina</h2>
+                <p style="font-size: 1.2rem; color: var(--text-light); max-width: 600px; margin: 0 auto;">
+                    Domina las herramientas de IA para transformar tu productividad diaria. De cero a experto en 6 módulos prácticos.
+                </p>
+                <button class="btn btn-primary" style="margin-top: 2rem;" onclick="showSection('mod1')">🚀 Comenzar Curso</button>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card"><div class="number">6</div><div class="label">Módulos</div></div>
+                <div class="stat-card"><div class="number">30h</div><div class="label">Duración</div></div>
+                <div class="stat-card"><div class="number">+100</div><div class="label">Prompts</div></div>
+                <div class="stat-card"><div class="number">🎓</div><div class="label">Certificado</div></div>
+            </div>
+
+            <div class="card">
+                <h2>🎯 ¿Qué aprenderás?</h2>
+                <table>
+                    <tr><th>Módulo</th><th>Contenido</th><th>Duración</th><th>Estado</th></tr>
+                    <tr><td>1️⃣ Fundamentos</td><td>Qué es IA + Arte del Prompt</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                    <tr><td>2️⃣ Comunicación</td><td>Correos, informes, redacción</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                    <tr><td>3️⃣ Datos</td><td>Excel, análisis, visualización</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                    <tr><td>4️⃣ Presentaciones</td><td>Slides, reuniones, diseño</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                    <tr><td>5️⃣ Automatización</td><td>Zapier, Power Automate, flujos</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                    <tr><td>6️⃣ Ética</td><td>Seguridad, privacidad, plan personal</td><td>5h</td><td><span class="badge badge-blue">Disponible</span></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- MODULE 1 -->
+        <div class="section" id="section-mod1">
+            <div class="card">
+                <span class="badge badge-purple">Módulo 1</span>
+                <h2>Fundamentos: ¿Qué es la IA y por qué me importa?</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Aprende qué es la IA generativa, desmitifica sus capacidades y domina el arte del prompt.</p>
+                
+                <!-- SLIDES -->
+                <div class="slide-container" id="slide-container-1">
+                    <div class="slide-title" id="slide-title-1">Bienvenido al Futuro del Trabajo</div>
+                    <div class="slide-content" id="slide-content-1">
+                        <p>La promesa de este curso no es que una máquina haga tu trabajo por ti, sino que <strong>tú dejes de hacer el trabajo de una máquina</strong>.</p>
+                        <ul>
+                            <li>✅ Recuperar 5-10 horas semanales</li>
+                            <li>✅ Automatizar tareas repetitivas</li>
+                            <li>✅ Mejorar la calidad de tus entregables</li>
+                            <li>✅ Enfocarte en lo estratégico</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(1, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(1, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-1">Diapositiva 1 de 8</div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">📝 Ejercicio Práctico</h3>
+                <div class="exercise-box">
+                    <h4>✍️ Reto: "De la Basura al Oro"</h4>
+                    <p>Reescribe este prompt malo usando la Fórmula Maestra (Rol + Contexto + Tarea + Restricciones + Formato):</p>
+                    <div class="prompt-box">
+                        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+                        <code>Escribe un correo sobre el retraso del proyecto</code>
+                    </div>
+                    <p><strong>Tu versión mejorada:</strong></p>
+                    <textarea style="width:100%; height:100px; padding:10px; border-radius:8px; border:2px solid var(--border); margin-top:10px;" placeholder="Escribe aquí tu prompt mejorado..."></textarea>
+                    <button class="btn btn-success" style="margin-top:10px;" onclick="alert('¡Excelente! Has completado el ejercicio. Pasa a la siguiente diapositiva.')">✓ Enviar Respuesta</button>
+                </div>
+
+                <h3>📚 Material de Apoyo</h3>
+                <div class="material-grid">
+                    <div class="material-card" onclick="alert('Descargando PDF...')">
+                        <div class="icon">📄</div>
+                        <h4>Guía de Prompts</h4>
+                        <p>100 prompts listos para oficina</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Descargando plantilla...')">
+                        <div class="icon">📋</div>
+                        <h4>Fórmula Maestra</h4>
+                        <p>Plantilla PDF imprimible</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Abriendo video...')">
+                        <div class="icon">🎬</div>
+                        <h4>Video: IA en 5 min</h4>
+                        <p>Explicación animada</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(1)">✓ Marcar Módulo como Completado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 2 -->
+        <div class="section" id="section-mod2">
+            <div class="card">
+                <span class="badge badge-green">Módulo 2</span>
+                <h2>IA para Comunicación y Redacción</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Domina la redacción de correos, informes y comunicaciones corporativas con IA.</p>
+                
+                <div class="slide-container" id="slide-container-2">
+                    <div class="slide-title" id="slide-title-2">Correos que Impactan</div>
+                    <div class="slide-content" id="slide-content-2">
+                        <p>La IA puede transformar un correo genérico en una comunicación efectiva:</p>
+                        <ul>
+                            <li>🎯 <strong>Tono:</strong> Formal, asertivo, empático, persuasivo</li>
+                            <li>⚡ <strong>Velocidad:</strong> De 15 min a 30 segundos</li>
+                            <li>🌍 <strong>Idiomas:</strong> Traducción instantánea profesional</li>
+                            <li>✨ <strong>Estilo:</strong> Corrección gramatical avanzada</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(2, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(2, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-2">Diapositiva 1 de 6</div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">🔧 Prompts Listos para Usar</h3>
+                <div class="prompt-box">
+                    <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+                    <code>Actúa como un experto en comunicación corporativa. Redacta un correo para [DESTINATARIO] informando sobre [TEMA]. El tono debe ser [TONO], con una extensión máxima de [X] palabras. Incluye: saludo profesional, contexto breve, solicitud clara y cierre cordial.</code>
+                </div>
+                <div class="prompt-box">
+                    <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+                    <code>Revisa el siguiente correo que escribí: [PEGAR TEXTO]. Mejora la claridad, corrige errores gramaticales, elimina redundancias y haz que suene más profesional. No cambies el mensaje original.</code>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(2)">✓ Marcar Módulo como Completado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 3 -->
+        <div class="section" id="section-mod3">
+            <div class="card">
+                <span class="badge badge-orange">Módulo 3</span>
+                <h2>IA para Datos y Hojas de Cálculo</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Conviértete en un analista de datos sin saber programar.</p>
+                
+                <div class="slide-container" id="slide-container-3">
+                    <div class="slide-title" id="slide-title-3">Excel + IA = Superpoderes</div>
+                    <div class="slide-content" id="slide-content-3">
+                        <p>Lo que antes tomaba horas de fórmulas, ahora toma segundos:</p>
+                        <ul>
+                            <li>📊 Generar fórmulas complejas con lenguaje natural</li>
+                            <li>🧹 Limpiar datos desordenados automáticamente</li>
+                            <li>📈 Crear gráficos y dashboards al instante</li>
+                            <li>🔍 Encontrar patrones ocultos en tus datos</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(3, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(3, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-3">Diapositiva 1 de 7</div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">🧪 Laboratorio: Análisis de Datos</h3>
+                <div class="exercise-box">
+                    <h4>📊 Ejercicio: Analiza un CSV</h4>
+                    <p>1. Descarga el archivo de ejemplo <a href="#" onclick="alert('Descargando datos.csv...')">ventas_ejemplo.csv</a></p>
+                    <p>2. Súbelo a ChatGPT (Data Analysis) o Claude</p>
+                    <p>3. Usa este prompt:</p>
+                    <div class="prompt-box">
+                        <button class="copy-btn" onclick="copyPrompt(this)">Copiar</button>
+                        <code>Analiza este archivo de ventas. Dame: 1) Resumen ejecutivo en 3 líneas, 2) Top 5 productos más vendidos, 3) Tendencia mensual, 4) Gráfico de barras, 5) 3 recomendaciones de negocio.</code>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(3)">✓ Marcar Módulo como Completado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 4 -->
+        <div class="section" id="section-mod4">
+            <div class="card">
+                <span class="badge badge-blue">Módulo 4</span>
+                <h2>Presentaciones, Reuniones y Productividad</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Crea presentaciones impactantes y gestiona reuniones como un pro.</p>
+                
+                <div class="slide-container" id="slide-container-4">
+                    <div class="slide-title" id="slide-title-4">Presentaciones en Minutos</div>
+                    <div class="slide-content" id="slide-content-4">
+                        <p>Herramientas que transforman texto en slides profesionales:</p>
+                        <ul>
+                            <li>🎨 <strong>Gamma.app:</strong> Diseño automático con IA</li>
+                            <li>🖼️ <strong>DALL·E / Midjourney:</strong> Imágenes únicas</li>
+                            <li>📝 <strong>Beautiful.ai:</strong> Plantillas inteligentes</li>
+                            <li>🗣️ <strong>Otter.ai:</strong> Transcripción de reuniones</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(4, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(4, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-4">Diapositiva 1 de 6</div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(4)">✓ Marcar Módulo como Completado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 5 -->
+        <div class="section" id="section-mod5">
+            <div class="card">
+                <span class="badge badge-purple">Módulo 5</span>
+                <h2>Automatización y Procesos Repetitivos</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Delega las tareas aburridas a los robots.</p>
+                
+                <div class="slide-container" id="slide-container-5">
+                    <div class="slide-title" id="slide-title-5">Automatiza lo Aburrido</div>
+                    <div class="slide-content" id="slide-content-5">
+                        <p>Conecta tus herramientas y deja que trabajen solas:</p>
+                        <ul>
+                            <li>⚡ <strong>Zapier + IA:</strong> Conecta apps sin código</li>
+                            <li>🔄 <strong>Power Automate:</strong> Flujos en Microsoft 365</li>
+                            <li>🤖 <strong>Chatbots:</strong> FAQ internas automáticas</li>
+                            <li>📧 <strong>Email inteligente:</strong> Respuestas automáticas</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(5, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(5, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-5">Diapositiva 1 de 5</div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(5)">✓ Marcar Módulo como Completado</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 6 -->
+        <div class="section" id="section-mod6">
+            <div class="card">
+                <span class="badge badge-green">Módulo 6</span>
+                <h2>Ética, Seguridad y Plan Personal</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Usa la IA de forma responsable y crea tu plan de acción.</p>
+                
+                <div class="slide-container" id="slide-container-6">
+                    <div class="slide-title" id="slide-title-6">IA Responsable</div>
+                    <div class="slide-content" id="slide-content-6">
+                        <p>Reglas de oro para usar IA en la oficina:</p>
+                        <ul>
+                            <li>🔒 <strong>Privacidad:</strong> Nunca subas datos confidenciales</li>
+                            <li>⚠️ <strong>Alucinaciones:</strong> Verifica siempre la información</li>
+                            <li>⚖️ <strong>Sesgos:</strong> Revisa que no haya discriminación</li>
+                            <li>📋 <strong>Políticas:</strong> Respeta las normas de tu empresa</li>
+                        </ul>
+                    </div>
+                    <div class="slide-nav">
+                        <button class="btn-prev" onclick="changeSlide(6, -1)">← Anterior</button>
+                        <button class="btn-next" onclick="changeSlide(6, 1)">Siguiente →</button>
+                    </div>
+                    <div class="slide-counter" id="slide-counter-6">Diapositiva 1 de 5</div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">📋 Tu Plan de Acción Personal</h3>
+                <div class="exercise-box">
+                    <h4>🎯 Compromiso de Implementación</h4>
+                    <table>
+                        <tr><th>Tarea Diaria</th><th>Herramienta IA</th><th>Tiempo Ahorrado</th></tr>
+                        <tr><td><input type="text" placeholder="Ej: Responder correos" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: ChatGPT" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: 30 min" style="width:100%; padding:8px;"></td></tr>
+                        <tr><td><input type="text" placeholder="Ej: Informes" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: Copilot" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: 1 hora" style="width:100%; padding:8px;"></td></tr>
+                        <tr><td><input type="text" placeholder="Ej: Presentaciones" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: Gamma" style="width:100%; padding:8px;"></td><td><input type="text" placeholder="Ej: 2 horas" style="width:100%; padding:8px;"></td></tr>
+                    </table>
+                    <button class="btn btn-success" onclick="alert('¡Plan guardado! Has completado el curso. Revisa tu certificado.')">💾 Guardar Mi Plan</button>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn btn-primary" onclick="completeModule(6)">✓ Finalizar Curso</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESOURCES -->
+        <div class="section" id="section-resources">
+            <div class="card">
+                <h2>📦 Recursos Adicionales</h2>
+                <p style="color: var(--text-light); margin-bottom: 2rem;">Todo el material de apoyo que necesitas para seguir aprendiendo.</p>
+                
+                <div class="material-grid">
+                    <div class="material-card" onclick="alert('Descargando...')">
+                        <div class="icon">📖</div>
+                        <h4>Manual Completo</h4>
+                        <p>PDF con todo el contenido del curso</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Descargando...')">
+                        <div class="icon">🗂️</div>
+                        <h4>Biblioteca de Prompts</h4>
+                        <p>+100 prompts organizados por categoría</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Descargando...')">
+                        <div class="icon">📊</div>
+                        <h4>Datasets de Ejemplo</h4>
+                        <p>Archivos CSV para practicar análisis</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Descargando...')">
+                        <div class="icon">🎬</div>
+                        <h4>Videos Tutoriales</h4>
+                        <p>Grabaciones de todas las sesiones</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Descargando...')">
+                        <div class="icon">📋</div>
+                        <h4>Plantillas</h4>
+                        <p>Plantillas de Excel, PPT y documentos</p>
+                    </div>
+                    <div class="material-card" onclick="alert('Abriendo...')">
+                        <div class="icon">🔗</div>
+                        <h4>Enlaces Útiles</h4>
+                        <p>Directorio de herramientas de IA</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CERTIFICATE -->
+        <div class="section" id="section-certificate">
+            <div class="card">
+                <h2 style="text-align: center;">🎓 Tu Certificado</h2>
+                <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">Completa todos los módulos para desbloquear tu certificado.</p>
+                
+                <div class="certificate" id="certificate-box">
+                    <p style="font-size: 0.9rem; color: var(--text-light);">CERTIFICADO DE FINALIZACIÓN</p>
+                    <h2>Inteligencia Artificial para la Oficina</h2>
+                    <p style="margin: 1rem 0;">Se otorga el presente certificado a:</p>
+                    <div class="student-name" id="student-name">[Tu Nombre]</div>
+                    <p style="margin: 1rem 0;">Por haber completado satisfactoriamente el curso de 30 horas</p>
+                    <p style="font-size: 0.9rem; color: var(--text-light);">Fecha: <span id="cert-date"></span></p>
+                    <div style="margin-top: 2rem;">
+                        <button class="btn btn-primary" onclick="downloadCertificate()">📥 Descargar PDF</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem; text-align: center;">
+                    <input type="text" id="name-input" placeholder="Escribe tu nombre completo" style="padding: 12px; border-radius: 8px; border: 2px solid var(--border); width: 300px; margin-right: 10px;">
+                    <button class="btn btn-primary" onclick="generateCertificate()">Generar Certificado</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // ==================== DATA ====================
+    const slides = {
+        1: [
+            { title: "Bienvenido al Futuro del Trabajo", content: "<p>La promesa de este curso no es que una máquina haga tu trabajo por ti, sino que <strong>tú dejes de hacer el trabajo de una máquina</strong>.</p><ul><li>✅ Recuperar 5-10 horas semanales</li><li>✅ Automatizar tareas repetitivas</li><li>✅ Mejorar la calidad de tus entregables</li><li>✅ Enfocarte en lo estratégico</li></ul>" },
+            { title: "¿Qué es la IA Generativa?", content: "<p>Imagina un <strong>becario superpoderoso pero ingenuo</strong>:</p><ul><li>📚 Ha leído todo el internet</li><li>⚡ Escribe a la velocidad de la luz</li><li>❌ Pero NO tiene sentido común</li><li>❌ NO conoce tu empresa</li></ul><p><strong>Tu trabajo:</strong> Darle instrucciones perfectas.</p>" },
+            { title: "El Error #1 de Principiantes", content: "<p>Tratar a la IA como a Google:</p><div class='prompt-box'><code>❌ 'Escribe un correo sobre el retraso'</code></div><p>La IA no lee mentes. Si no das contexto, <strong>inventa</strong> (alucina) o da resultados genéricos.</p>" },
+            { title: "La Fórmula Maestra del Prompt", content: "<p>🎭 <strong>Rol:</strong> ¿Quién es la IA?<br>🏢 <strong>Contexto:</strong> ¿Qué está pasando?<br>🎯 <strong>Tarea:</strong> ¿Qué quieres exactamente?<br>📏 <strong>Restricciones:</strong> ¿Qué NO debe hacer?<br>📋 <strong>Formato:</strong> ¿Cómo lo quieres?</p>" },
+            { title: "Ejemplo: Prompt Malo vs Bueno", content: "<div class='prompt-box'><code>❌ MALO: 'Resume este texto'</code></div><div class='prompt-box'><code>✅ BUENO: 'Actúa como analista financiero. Resume este reporte de 10 páginas en 3 puntos clave, una tabla de números principales y 3 recomendaciones. Formato ejecutivo con viñetas.'</code></div>" },
+            { title: "Herramientas que Usaremos", content: "<ul><li>💬 <strong>ChatGPT / Claude / Gemini</strong> - Asistentes generales</li><li>📊 <strong>Copilot en Excel</strong> - Análisis de datos</li><li>🎨 <strong>Gamma.app / Canva</strong> - Presentaciones</li><li>⚡ <strong>Zapier / Power Automate</strong> - Automatización</li></ul>" },
+            { title: "Reglas del Curso", content: "<ul><li>🔒 <strong>Privacidad:</strong> Nunca subas datos confidenciales</li><li>🧪 <strong>Experimenta:</strong> No tengas miedo de probar</li><li>❓ <strong>Pregunta:</strong> No hay preguntas tontas</li><li>🎯 <strong>Aplica:</strong> Usa lo aprendido en tu trabajo real</li></ul>" },
+            { title: "¡Comencemos!", content: "<p>Estás a punto de transformar tu forma de trabajar.</p><p>En las próximas 6 semanas, te convertirás en un <strong>profesional aumentado por IA</strong>.</p><p style='text-align:center; font-size:2rem;'>🚀</p>" }
+        ],
+        2: [
+            { title: "Correos que Impactan", content: "<p>La IA puede transformar un correo genérico en una comunicación efectiva:</p><ul><li>🎯 <strong>Tono:</strong> Formal, asertivo, empático, persuasivo</li><li>⚡ <strong>Velocidad:</strong> De 15 min a 30 segundos</li><li>🌍 <strong>Idiomas:</strong> Traducción instantánea profesional</li><li>✨ <strong>Estilo:</strong> Corrección gramatical avanzada</li></ul>" },
+            { title: "Estructura de un Correo Perfecto", content: "<ol><li><strong>Asunto:</strong> Claro y específico</li><li><strong>Saludo:</strong> Profesional y personalizado</li><li><strong>Contexto:</strong> Breve y directo</li><li><strong>Solicitud:</strong> Clara y accionable</li><li><strong>Cierre:</strong> Cordial con próximo paso</li></ol>" },
+            { title: "Prompts para Correos", content: "<div class='prompt-box'><code>'Actúa como experto en comunicación corporativa. Redacta un correo para [DESTINATARIO] sobre [TEMA]. Tono: [TONO]. Máximo [X] palabras. Incluye: saludo, contexto, solicitud y cierre.'</code></div>" },
+            { title: "Informes y Documentos", content: "<ul><li>📄 Resúmenes ejecutivos</li><li>📊 Reportes de resultados</li><li>📝 Minutas de reuniones</li><li>📋 Actas y documentos formales</li></ul>" },
+            { title: "Comunicación Difícil", content: "<p>Cómo manejar situaciones delicadas con IA:</p><ul><li>😠 Clientes enojados</li><li>⚠️ Malas noticias</li><li>🤝 Negociaciones</li><li>🚫 Decir 'no' profesionalmente</li></ul>" },
+            { title: "Ejercicio: Redacta tu Correo", content: "<p>Abre tu herramienta de IA favorita y redacta un correo real que necesites enviar hoy.</p><p><strong>Recuerda:</strong> Rol + Contexto + Tarea + Restricciones + Formato</p>" }
+        ],
+        3: [
+            { title: "Excel + IA = Superpoderes", content: "<p>Lo que antes tomaba horas de fórmulas, ahora toma segundos:</p><ul><li>📊 Generar fórmulas complejas con lenguaje natural</li><li>🧹 Limpiar datos desordenados automáticamente</li><li>📈 Crear gráficos y dashboards al instante</li><li>🔍 Encontrar patrones ocultos en tus datos</li></ul>" },
+            { title: "Copilot en Excel", content: "<p>Con Microsoft Copilot puedes:</p><ul><li>✅ Pedir fórmulas en español: <em>'Calcula el promedio de ventas por región'</em></li><li>✅ Generar gráficos automáticos</li><li>✅ Analizar tendencias sin saber estadística</li><li>✅ Crear tablas dinámicas con un clic</li></ul>" },
+            { title: "ChatGPT + Datos", content: "<p>Sube tu archivo CSV/Excel y pide:</p><div class='prompt-box'><code>'Analiza este archivo. Dame: 1) Resumen ejecutivo, 2) Top 5 productos, 3) Tendencia mensual, 4) Gráfico de barras, 5) Recomendaciones.'</code></div>" },
+            { title: "Limpieza de Datos", content: "<p>La IA puede:</p><ul><li>🧹 Eliminar duplicados</li><li>🔤 Corregir formatos inconsistentes</li><li>📅 Estandarizar fechas</li><li>🏷️ Categorizar automáticamente</li></ul>" },
+            { title: "Visualización sin Esfuerzo", content: "<p>Herramientas para dashboards:</p><ul><li>📊 <strong>Julius AI:</strong> Análisis conversacional</li><li>📈 <strong>Power BI + Copilot:</strong> Dashboards corporativos</li><li>🎨 <strong>Canva:</strong> Infografías con datos</li></ul>" },
+            { title: "Interpretación de Resultados", content: "<p>⚠️ <strong>Importante:</strong> La IA te da los números, TÚ tomas las decisiones.</p><ul><li>Verifica siempre los cálculos</li><li>Busca correlaciones espurias</li><li>Contextualiza con tu conocimiento del negocio</li></ul>" }
+        ],
+        4: [
+            { title: "Presentaciones en Minutos", content: "<p>Herramientas que transforman texto en slides profesionales:</p><ul><li>🎨 <strong>Gamma.app:</strong> Diseño automático con IA</li><li>🖼️ <strong>DALL·E / Midjourney:</strong> Imágenes únicas</li><li>📝 <strong>Beautiful.ai:</strong> Plantillas inteligentes</li><li>🗣️ <strong>Otter.ai:</strong> Transcripción de reuniones</li></ul>" },
+            { title: "Storytelling con IA", content: "<p>Estructura persuasiva:</p><ol><li>🎣 <strong>Gancho:</strong> Dato impactante o pregunta</li><li>😰 <strong>Problema:</strong> El dolor actual</li><li>💡 <strong>Solución:</strong> Tu propuesta</li><li>📊 <strong>Evidencia:</strong> Datos y casos</li><li>🚀 <strong>Llamado a la acción:</strong> Siguiente paso</li></ol>" },
+            { title: "Reuniones Eficientes", content: "<p>Con IA puedes:</p><ul><li>🎙️ Transcribir automáticamente</li><li>📝 Generar minutas al instante</li><li>✅ Extraer tareas y responsables</li><li>📧 Enviar resúmenes automáticos</li></ul>" },
+            { title: "Gestión del Tiempo", content: "<p>Asistentes de IA para:</p><ul><li>📅 Priorizar tareas</li><li>⏰ Estimar duraciones</li><li>🔄 Automatizar seguimiento</li><li>📊 Reportar progreso</li></ul>" }
+        ],
+        5: [
+            { title: "Automatiza lo Aburrido", content: "<p>Conecta tus herramientas y deja que trabajen solas:</p><ul><li>⚡ <strong>Zapier + IA:</strong> Conecta apps sin código</li><li>🔄 <strong>Power Automate:</strong> Flujos en Microsoft 365</li><li>🤖 <strong>Chatbots:</strong> FAQ internas automáticas</li><li>📧 <strong>Email inteligente:</strong> Respuestas automáticas</li></ul>" },
+            { title: "Zapier: El Pegamento Digital", content: "<p>Ejemplos de automatización:</p><ul><li>📧 Email recibido → Tarea creada en Trello</li><li>📋 Formulario → Fila en Google Sheets</li><li>📅 Evento en calendario → Correo de preparación</li><li>💬 Mensaje en Slack → Resumen semanal</li></ul>" },
+            { title: "Power Automate + Copilot", content: "<p>Si usas Microsoft 365:</p><ul><li>🔄 Flujos entre Outlook, Teams, Excel</li><li>📄 Procesamiento automático de documentos</li><li>🔔 Alertas y notificaciones inteligentes</li><li>📊 Reportes automáticos</li></ul>" }
+        ],
+        6: [
+            { title: "IA Responsable", content: "<p>Reglas de oro para usar IA en la oficina:</p><ul><li>🔒 <strong>Privacidad:</strong> Nunca subas datos confidenciales</li><li>⚠️ <strong>Alucinaciones:</strong> Verifica siempre la información</li><li>⚖️ <strong>Sesgos:</strong> Revisa que no haya discriminación</li><li>📋 <strong>Políticas:</strong> Respeta las normas de tu empresa</li></ul>" },
+            { title: "Qué NO Subir a la IA", content: "<ul><li>❌ Datos personales de clientes</li><li>❌ Contraseñas o credenciales</li><li>❌ Información financiera confidencial</li><li>❌ Secretos comerciales</li><li>❌ Datos médicos o legales sensibles</li></ul>" },
+            { title: "Tu Plan de Acción", content: "<p>Elige 3 tareas para automatizar esta semana:</p><ol><li>Tarea que haces diariamente → IA la asiste</li><li>Tarea que haces semanalmente → IA la acelera</li><li>Tarea que odias hacer → IA la automatiza</li></ol>" },
+            { title: "¡Felicidades!", content: "<p style='text-align:center; font-size:2rem;'>🎉🎓🚀</p><p>Has completado el curso de <strong>IA para la Oficina</strong>.</p><p>Ahora eres un profesional aumentado por inteligencia artificial.</p><p><strong>El futuro del trabajo ya está aquí. ¡Aprovechalo!</strong></p>" }
+        ]
+    };
+
+    let currentSlide = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+    let completedModules = new Set();
+    const totalModules = 6;
+
+    // ==================== FUNCTIONS ====================
+    function showSection(sectionId) {
+        // Hide all sections
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        // Show selected
+        document.getElementById('section-' + sectionId).classList.add('active');
+        // Update sidebar
+        document.querySelectorAll('.module-item').forEach(item => item.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        // Scroll to top
+        window.scrollTo(0, 0);
+    }
+
+    function changeSlide(module, direction) {
+        const maxSlides = slides[module].length;
+        currentSlide[module] += direction;
+        if (currentSlide[module] < 0) currentSlide[module] = maxSlides - 1;
+        if (currentSlide[module] >= maxSlides) currentSlide[module] = 0;
+        updateSlide(module);
+    }
+
+    function updateSlide(module) {
+        const slide = slides[module][currentSlide[module]];
+        document.getElementById('slide-title-' + module).innerHTML = slide.title;
+        document.getElementById('slide-content-' + module).innerHTML = slide.content;
+        document.getElementById('slide-counter-' + module).textContent = 
+            `Diapositiva ${currentSlide[module] + 1} de ${slides[module].length}`;
+    }
+
+    function completeModule(moduleNum) {
+        completedModules.add(moduleNum);
+        updateProgress();
+        // Mark sidebar item as completed
+        const sidebarItems = document.querySelectorAll('.module-item');
+        if (sidebarItems[moduleNum]) {
+            sidebarItems[moduleNum].classList.add('completed');
+        }
+        alert(`✅ ¡Módulo ${moduleNum} completado! Progreso: ${Math.round((completedModules.size / totalModules) * 100)}%`);
+        if (completedModules.size === totalModules) {
+            setTimeout(() => {
+                alert('🎉 ¡Felicidades! Has completado todos los módulos. ¡Ve por tu certificado!');
+                showSection('certificate');
+            }, 1000);
+        }
+    }
+
+    function updateProgress() {
+        const percentage = Math.round((completedModules.size / totalModules) * 100);
+        document.getElementById('progress-fill').style.width = percentage + '%';
+        document.getElementById('progress-text').textContent = percentage + '% completado';
+    }
+
+    function copyPrompt(btn) {
+        const code = btn.parentElement.querySelector('code').textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            btn.textContent = '✓ Copiado';
+            setTimeout(() => btn.textContent = 'Copiar', 2000);
+        });
+    }
+
+    function generateCertificate() {
+        const name = document.getElementById('name-input').value;
+        if (name.trim() === '') {
+            alert('Por favor escribe tu nombre');
+            return;
+        }
+        document.getElementById('student-name').textContent = name;
+        document.getElementById('cert-date').textContent = new Date().toLocaleDateString('es-ES', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+        alert('🎓 ¡Certificado generado! Puedes descargarlo como PDF.');
+    }
+
+    function downloadCertificate() {
+        alert('📥 Para descargar como PDF:\n\n1. Presiona Ctrl+P (o Cmd+P en Mac)\n2. Selecciona "Guardar como PDF"\n3. ¡Listo! Tienes tu certificado.');
+    }
+
+    // Initialize slides on load
+    window.onload = function() {
+        for (let i = 1; i <= 6; i++) {
+            updateSlide(i);
+        }
+        // Set today's date
+        document.getElementById('cert-date').textContent = new Date().toLocaleDateString('es-ES', { 
+            year: 'numeric', month: 'long', day: 'numeric' 
+        });
+    };
+</script>
+
+</body>
+</html>
